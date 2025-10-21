@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediClínica - Sistema Completo de Gestão para Clínicas Médicas</title>
+    <meta name="description" content="Sistema profissional de administração para clínicas médicas. Gerencie consultas, pacientes, médicos e muito mais com tecnologia de ponta.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        secondary: '#4ECDC4',
+                        accent: '#FF6B6B',
+                        medical: {
+                            50: '#E8F4FD',
+                            100: '#D1E9FB',
+                            200: '#A3D3F7',
+                            300: '#74BDF3',
+                            400: '#46A7EF',
+                            500: '#1890EB',
+                            600: '#1373BC',
+                            700: '#0E568D',
+                            800: '#093A5E',
+                            900: '#051D2F',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'slide-down': 'slideDown 0.6s ease-out',
+                        'scale-in': 'scaleIn 0.5s ease-out',
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.9)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .gradient-medical {
+            background: linear-gradient(135deg, #5D5CDE 0%, #1890EB 100%);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #5D5CDE 0%, #1890EB 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(93, 92, 222, 0.3);
+        }
+
+        .section-visible {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .hero-pattern {
+            background-image:
+                radial-gradient(circle at 25% 25%, rgba(93, 92, 222, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(24, 144, 235, 0.1) 0%, transparent 50%);
+        }
+
+        .dark .hero-pattern {
+            background-image:
+                radial-gradient(circle at 25% 25%, rgba(93, 92, 222, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(24, 144, 235, 0.2) 0%, transparent 50%);
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 transition-colors duration-300">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md shadow-sm transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20">
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 gradient-medical rounded-xl flex items-center justify-center animate-pulse-slow">
+                        <i class="fas fa-heartbeat text-white text-xl sm:text-2xl"></i>
+                    </div>
+                    <span class="text-xl sm:text-2xl font-bold gradient-text">MediClínica</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#funcionalidades" class="text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Funcionalidades</a>
+                    <a href="#tecnologias" class="text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Tecnologias</a>
+                    <a href="#beneficios" class="text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Benefícios</a>
+                    <a href="#contato" class="text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">Contato</a>
+                    <button id="themeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                        <i class="fas fa-moon dark:hidden text-gray-700"></i>
+                        <i class="fas fa-sun hidden dark:inline text-yellow-400"></i>
+                    </button>
+                </div>
+
+                <div class="flex md:hidden items-center space-x-2">
+                    <button id="themeToggleMobile" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                        <i class="fas fa-moon dark:hidden text-gray-700"></i>
+                        <i class="fas fa-sun hidden dark:inline text-yellow-400"></i>
+                    </button>
+                    <button id="menuToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                        <i class="fas fa-bars text-gray-700 dark:text-gray-300"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#funcionalidades" class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors py-2">Funcionalidades</a>
+                <a href="#tecnologias" class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors py-2">Tecnologias</a>
+                <a href="#beneficios" class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors py-2">Benefícios</a>
+                <a href="#contato" class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors py-2">Contato</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 sm:pt-32 pb-16 sm:pb-20 hero-pattern">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                <div class="animate-slide-up">
+                    <div class="inline-block mb-4 px-4 py-2 bg-primary/10 rounded-full">
+                        <span class="text-primary text-sm sm:text-base font-semibold">
+                            <i class="fas fa-rocket mr-2"></i>Sistema Completo de Gestão
+                        </span>
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-6 leading-tight">
+                        Transforme a Gestão da Sua <span class="gradient-text">Clínica Médica</span>
+                    </h1>
+                    <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 mb-6 sm:mb-8 leading-relaxed">
+                        Sistema profissional e moderno para administrar consultas, pacientes, médicos e toda operação da sua clínica com tecnologia de ponta.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#contato" class="px-6 sm:px-8 py-3 sm:py-4 gradient-medical text-white rounded-xl font-semibold hover:shadow-2xl transition-all duration-300 hover:scale-105 text-center text-base sm:text-lg">
+                            <i class="fas fa-play-circle mr-2"></i>Solicitar Demo
+                        </a>
+                        <a href="#funcionalidades" class="px-6 sm:px-8 py-3 sm:py-4 border-2 border-primary text-primary dark:text-white dark:border-white rounded-xl font-semibold hover:bg-primary hover:text-white dark:hover:bg-white dark:hover:text-gray-900 transition-all duration-300 text-center text-base sm:text-lg">
+                            <i class="fas fa-info-circle mr-2"></i>Saiba Mais
+                        </a>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-4 sm:gap-6 mt-8 sm:mt-12">
+                        <div class="text-center">
+                            <div class="text-2xl sm:text-3xl font-bold gradient-text">500+</div>
+                            <div class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">Clínicas</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl sm:text-3xl font-bold gradient-text">99.9%</div>
+                            <div class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">Uptime</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl sm:text-3xl font-bold gradient-text">24/7</div>
+                            <div class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">Suporte</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative animate-scale-in hidden lg:block">
+                    <div class="relative z-10">
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 sm:p-8 animate-float">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Dashboard</h3>
+                                <div class="flex space-x-2">
+                                    <div class="w-3 h-3 rounded-full bg-red-400"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                                    <div class="w-3 h-3 rounded-full bg-green-400"></div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-4 bg-gradient-to-r from-primary/10 to-medical-100/50 dark:from-primary/20 dark:to-medical-900/50 rounded-xl">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-12 h-12 gradient-medical rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-calendar-check text-white text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm text-gray-600 dark:text-gray-400">Consultas Hoje</div>
+                                            <div class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">24</div>
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-arrow-up text-green-500"></i>
+                                </div>
+
+                                <div class="flex items-center justify-between p-4 bg-gradient-to-r from-secondary/10 to-secondary/5 dark:from-secondary/20 dark:to-secondary/10 rounded-xl">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-users text-white text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm text-gray-600 dark:text-gray-400">Pacientes Ativos</div>
+                                            <div class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">1,248</div>
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-arrow-up text-green-500"></i>
+                                </div>
+
+                                <div class="flex items-center justify-between p-4 bg-gradient-to-r from-accent/10 to-accent/5 dark:from-accent/20 dark:to-accent/10 rounded-xl">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-12 h-12 bg-accent rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-user-md text-white text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm text-gray-600 dark:text-gray-400">Médicos</div>
+                                            <div class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">18</div>
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-check text-green-500"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Decorative elements -->
+                    <div class="absolute -top-4 -right-4 w-32 h-32 bg-primary/20 rounded-full blur-3xl"></div>
+                    <div class="absolute -bottom-4 -left-4 w-32 h-32 bg-medical-400/20 rounded-full blur-3xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="funcionalidades" class="py-16 sm:py-20 bg-gray-50 dark:bg-gray-800/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16">
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+                    Funcionalidades <span class="gradient-text">Completas</span>
+                </h2>
+                <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                    Tudo que você precisa para administrar sua clínica com eficiência e profissionalismo
+                </p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 card-hover shadow-lg">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 gradient-medical rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="fas fa-calendar-alt text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">Agendamento Inteligente</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Calendário interativo com visualização por médico, especialidade ou sala. Confirmações automáticas e lembretes por SMS/email.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 card-hover shadow-lg">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-secondary rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="fas fa-user-injured text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">Gestão de Pacientes</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Prontuário eletrônico completo, histórico de consultas, exames, prescrições e documentos médicos em um só lugar.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 card-hover shadow-lg">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-accent rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="fas fa-stethoscope text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">Equipe Médica</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Gerencie médicos, especialidades, horários de atendimento e disponibilidade. Controle de agenda personalizado.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 card-hover shadow-lg">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 gradient-medical rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="fas fa-shield-alt text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">Segurança Total</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Autenticação robusta, controle de acesso por perfis (admin, médico, recepção) e conformidade com LGPD.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 card-hover shadow-lg">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-secondary rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="fas fa-chart-line text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">Relatórios e Analytics</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Dashboard com métricas em tempo real, taxa de ocupação, receita, pacientes ativos e muito mais.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 card-hover shadow-lg">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-accent rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="fas fa-cloud text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">Sincronização em Tempo Real</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Atualizações instantâneas em todos os dispositivos. Trabalhe de qualquer lugar com suporte offline.
+                    </p>
+                </div>
+
+                <!-- Feature 7 -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 card-hover shadow-lg">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 gradient-medical rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="fas fa-bell text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">Notificações Automáticas</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Lembretes de consultas, confirmações automáticas e alertas personalizáveis para pacientes e equipe.
+                    </p>
+                </div>
+
+                <!-- Feature 8 -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 card-hover shadow-lg">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-secondary rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="fas fa-cog text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">Totalmente Customizável</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Configure informações da clínica, horários de funcionamento, especialidades e preferências de notificação.
+                    </p>
+                </div>
+
+                <!-- Feature 9 -->
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 card-hover shadow-lg">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-accent rounded-xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="fas fa-mobile-alt text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3">100% Responsivo</h3>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        Interface moderna que funciona perfeitamente em desktops, tablets e smartphones. Acesse de qualquer dispositivo.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technologies Section -->
+    <section id="tecnologias" class="py-16 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16">
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+                    Tecnologias de <span class="gradient-text">Ponta</span>
+                </h2>
+                <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                    Desenvolvido com as melhores tecnologias do mercado para garantir performance, segurança e escalabilidade
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-8">
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 text-center card-hover shadow-lg">
+                    <i class="fab fa-react text-4xl sm:text-5xl text-blue-400 mb-2 sm:mb-3"></i>
+                    <h4 class="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">React</h4>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 text-center card-hover shadow-lg">
+                    <i class="fas fa-gem text-4xl sm:text-5xl text-red-500 mb-2 sm:mb-3"></i>
+                    <h4 class="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">Ruby</h4>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 text-center card-hover shadow-lg">
+                    <i class="fab fa-google text-4xl sm:text-5xl text-yellow-500 mb-2 sm:mb-3"></i>
+                    <h4 class="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">Firebase</h4>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 text-center card-hover shadow-lg">
+                    <i class="fab fa-css3-alt text-4xl sm:text-5xl text-blue-500 mb-2 sm:mb-3"></i>
+                    <h4 class="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">Tailwind</h4>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 text-center card-hover shadow-lg">
+                    <i class="fas fa-database text-4xl sm:text-5xl text-green-500 mb-2 sm:mb-3"></i>
+                    <h4 class="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">Firestore</h4>
+                </div>
+                <div class="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 text-center card-hover shadow-lg">
+                    <i class="fas fa-cloud text-4xl sm:text-5xl text-purple-500 mb-2 sm:mb-3"></i>
+                    <h4 class="font-semibold text-gray-900 dark:text-white text-sm sm:text-base">Cloud</h4>
+                </div>
+            </div>
+
+            <!-- Tech Features -->
+            <div class="mt-12 sm:mt-16 grid md:grid-cols-3 gap-6 sm:gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 gradient-medical rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-bolt text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">Performance</h3>
+                    <p class="text-gray-600 dark:text-gray-300">
+                        Carregamento ultrarrápido e operações em tempo real para uma experiência fluida
+                    </p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-lock text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">Segurança</h3>
+                    <p class="text-gray-600 dark:text-gray-300">
+                        Proteção de dados de nível empresarial com criptografia e backups automáticos
+                    </p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-accent rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-expand-arrows-alt text-white text-2xl sm:text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">Escalabilidade</h3>
+                    <p class="text-gray-600 dark:text-gray-300">
+                        Infraestrutura cloud que cresce com sua clínica, sem limites de capacidade
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section id="beneficios" class="py-16 sm:py-20 bg-gray-50 dark:bg-gray-800/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16">
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+                    Por que escolher o <span class="gradient-text">MediClínica</span>?
+                </h2>
+                <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                    Descubra como podemos transformar a administração da sua clínica médica
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-6 sm:gap-8 items-center mb-12 sm:mb-16">
+                <div class="space-y-4 sm:space-y-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 gradient-medical rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <i class="fas fa-check text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">Redução de Custos Operacionais</h3>
+                            <p class="text-gray-600 dark:text-gray-300">
+                                Automatize tarefas repetitivas e reduza até 40% dos custos administrativos da sua clínica.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <i class="fas fa-check text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">Aumento da Produtividade</h3>
+                            <p class="text-gray-600 dark:text-gray-300">
+                                Equipe mais eficiente com processos otimizados e informações centralizadas.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 bg-accent rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <i class="fas fa-check text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">Experiência do Paciente</h3>
+                            <p class="text-gray-600 dark:text-gray-300">
+                                Proporcione um atendimento excepcional com agendamento fácil e comunicação eficiente.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 gradient-medical rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                            <i class="fas fa-check text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">Conformidade Legal</h3>
+                            <p class="text-gray-600 dark:text-gray-300">
+                                Sistema em conformidade com LGPD e regulamentações do CFM para sua tranquilidade.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 sm:p-8">
+                    <h3 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">Resultados Comprovados</h3>
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-700 dark:text-gray-300 font-medium">Satisfação dos Pacientes</span>
+                                <span class="text-primary font-bold">95%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                                <div class="bg-gradient-to-r from-primary to-medical-500 h-3 rounded-full" style="width: 95%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-700 dark:text-gray-300 font-medium">Redução no No-Show</span>
+                                <span class="text-secondary font-bold">75%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                                <div class="bg-secondary h-3 rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-700 dark:text-gray-300 font-medium">Eficiência Operacional</span>
+                                <span class="text-accent font-bold">88%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                                <div class="bg-accent h-3 rounded-full" style="width: 88%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-700 dark:text-gray-300 font-medium">ROI em 6 meses</span>
+                                <span class="text-primary font-bold">92%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                                <div class="bg-gradient-to-r from-primary to-medical-500 h-3 rounded-full" style="width: 92%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-16 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16">
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+                    O que dizem nossos <span class="gradient-text">clientes</span>
+                </h2>
+                <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                    Clínicas de todo o Brasil confiam no MediClínica
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 sm:gap-8">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 shadow-lg card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 gradient-medical rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-user text-white text-xl sm:text-2xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 dark:text-white">Dr. Carlos Silva</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Clínica Vida Saudável - SP</p>
+                        </div>
+                    </div>
+                    <div class="flex mb-4">
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 italic">
+                        "O MediClínica transformou completamente nossa operação. Reduzimos o tempo de agendamento em 60% e nossos pacientes adoram a praticidade!"
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 shadow-lg card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 bg-secondary rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-user text-white text-xl sm:text-2xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 dark:text-white">Dra. Ana Rodrigues</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Centro Médico Integrado - RJ</p>
+                        </div>
+                    </div>
+                    <div class="flex mb-4">
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 italic">
+                        "Sistema intuitivo e completo. A equipe se adaptou rapidamente e o suporte é excepcional. Recomendo fortemente!"
+                    </p>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 shadow-lg card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 bg-accent rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-user text-white text-xl sm:text-2xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-900 dark:text-white">Dr. Pedro Santos</h4>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Clínica Bem Estar - MG</p>
+                        </div>
+                    </div>
+                    <div class="flex mb-4">
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                        <i class="fas fa-star text-yellow-400"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 italic">
+                        "Melhor investimento que fizemos! Os relatórios gerenciais nos dão insights valiosos para tomada de decisões estratégicas."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="contato" class="py-16 sm:py-20 gradient-medical">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4 sm:mb-6">
+                Pronto para transformar sua clínica?
+            </h2>
+            <p class="text-lg sm:text-xl text-white/90 mb-8 sm:mb-10 max-w-2xl mx-auto">
+                Junte-se a centenas de clínicas que já melhoraram sua gestão com o MediClínica. Solicite uma demonstração gratuita agora!
+            </p>
+
+            <form id="contactForm" class="max-w-md mx-auto space-y-4">
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Nome completo"
+                    class="w-full px-4 sm:px-6 py-3 sm:py-4 rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 text-base"
+                    required
+                >
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Email profissional"
+                    class="w-full px-4 sm:px-6 py-3 sm:py-4 rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 text-base"
+                    required
+                >
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="Telefone"
+                    class="w-full px-4 sm:px-6 py-3 sm:py-4 rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 text-base"
+                    required
+                >
+                <input
+                    type="text"
+                    id="clinic"
+                    placeholder="Nome da clínica"
+                    class="w-full px-4 sm:px-6 py-3 sm:py-4 rounded-xl bg-white/20 backdrop-blur-sm border border-white/30 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 text-base"
+                    required
+                >
+                <button
+                    type="submit"
+                    class="w-full px-6 sm:px-8 py-3 sm:py-4 bg-white text-primary rounded-xl font-bold hover:bg-gray-100 transition-all duration-300 hover:scale-105 shadow-xl text-base sm:text-lg"
+                >
+                    <i class="fas fa-paper-plane mr-2"></i>Solicitar Demonstração Gratuita
+                </button>
+            </form>
+
+            <p class="text-white/80 text-sm mt-6">
+                <i class="fas fa-lock mr-2"></i>Seus dados estão seguros e protegidos
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 dark:bg-black text-white py-12 sm:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 gradient-medical rounded-xl flex items-center justify-center">
+                            <i class="fas fa-heartbeat text-white text-xl"></i>
+                        </div>
+                        <span class="text-xl font-bold">MediClínica</span>
+                    </div>
+                    <p class="text-gray-400 text-sm sm:text-base">
+                        Sistema completo de gestão para clínicas médicas. Desenvolvido com tecnologia de ponta.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4 text-base sm:text-lg">Produto</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm sm:text-base">
+                        <li><a href="#funcionalidades" class="hover:text-white transition-colors">Funcionalidades</a></li>
+                        <li><a href="#tecnologias" class="hover:text-white transition-colors">Tecnologias</a></li>
+                        <li><a href="#beneficios" class="hover:text-white transition-colors">Benefícios</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Documentação</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4 text-base sm:text-lg">Empresa</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm sm:text-base">
+                        <li><a href="#" class="hover:text-white transition-colors">Sobre Nós</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Carreiras</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contato</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-4 text-base sm:text-lg">Contato</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm sm:text-base">
+                        <li><i class="fas fa-envelope mr-2"></i>marquis1118dc@gmail.com</li>
+                        <li><i class="fas fa-phone mr-2"></i>(34) 99270-2934</li>
+                        <li class="flex space-x-4 pt-2">
+                            <a href="#" class="hover:text-white transition-colors"><i class="fab fa-facebook text-xl"></i></a>
+                            <a href="#" class="hover:text-white transition-colors"><i class="fab fa-instagram text-xl"></i></a>
+                            <a href="#" class="hover:text-white transition-colors"><i class="fab fa-linkedin text-xl"></i></a>
+                            <a href="#" class="hover:text-white transition-colors"><i class="fab fa-twitter text-xl"></i></a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 flex flex-col sm:flex-row justify-between items-center text-sm text-gray-400">
+                <p class="mb-4 sm:mb-0">&copy; 2024 MediClínica. Todos os direitos reservados.</p>
+                <div class="flex flex-wrap justify-center gap-4 sm:gap-6">
+                    <a href="#" class="hover:text-white transition-colors">Política de Privacidade</a>
+                    <a href="#" class="hover:text-white transition-colors">Termos de Uso</a>
+                    <a href="#" class="hover:text-white transition-colors">LGPD</a>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center text-sm text-gray-500">
+                Desenvolvido com 💙 por <a href="#" class="text-primary hover:underline">MarquisWolfBloodofRaven</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom Modal -->
+    <div id="successModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 sm:p-8 max-w-md w-full mx-4 animate-scale-in shadow-2xl">
+            <div class="text-center">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-check-circle text-green-500 text-3xl sm:text-4xl"></i>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-2">Mensagem Enviada!</h3>
+                <p class="text-gray-600 dark:text-gray-300 mb-6">
+                    Obrigado pelo interesse! Nossa equipe entrará em contato em breve para agendar sua demonstração.
+                </p>
+                <button
+                    onclick="document.getElementById('successModal').classList.add('hidden')"
+                    class="w-full px-6 py-3 gradient-medical text-white rounded-xl font-semibold hover:shadow-lg transition-all duration-300"
+                >
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode functionality
+        function initDarkMode() {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                if (event.matches) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            });
+        }
+
+        // Toggle dark mode manually
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        }
+
+        // Close mobile menu when clicking a link
+        function closeMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.add('hidden');
+        }
+
+        // Form submission
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const clinic = document.getElementById('clinic').value;
+
+            // Here you would normally send this data to your backend
+            console.log('Form submitted:', { name, email, phone, clinic });
+
+            // Show success modal
+            document.getElementById('successModal').classList.remove('hidden');
+
+            // Reset form
+            e.target.reset();
+        }
+
+        // Scroll animations
+        function initScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('section-visible');
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all sections
+            document.querySelectorAll('section').forEach(section => {
+                observer.observe(section);
+            });
+        }
+
+        // Smooth scroll for anchor links
+        function initSmoothScroll() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    const href = this.getAttribute('href');
+                    if (href !== '#' && href.length > 1) {
+                        e.preventDefault();
+                        const target = document.querySelector(href);
+                        if (target) {
+                            target.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'start'
+                            });
+                            closeMobileMenu();
+                        }
+                    }
+                });
+            });
+        }
+
+        // Initialize everything when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            initDarkMode();
+            initScrollAnimations();
+            initSmoothScroll();
+
+            // Event listeners
+            document.getElementById('themeToggle')?.addEventListener('click', toggleDarkMode);
+            document.getElementById('themeToggleMobile')?.addEventListener('click', toggleDarkMode);
+            document.getElementById('menuToggle')?.addEventListener('click', toggleMobileMenu);
+            document.getElementById('contactForm')?.addEventListener('submit', handleFormSubmit);
+
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', (e) => {
+                const mobileMenu = document.getElementById('mobileMenu');
+                const menuToggle = document.getElementById('menuToggle');
+                if (!mobileMenu.contains(e.target) && !menuToggle.contains(e.target)) {
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+
+            // Close modal when clicking outside
+            document.getElementById('successModal')?.addEventListener('click', (e) => {
+                if (e.target.id === 'successModal') {
+                    e.target.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
